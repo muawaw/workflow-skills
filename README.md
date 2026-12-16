@@ -18,6 +18,9 @@ The `npx` command configures the project. The skill instructions still need to b
 
 These are instructions for an AI agent, not a token meter. The skill cannot create or switch chats on your behalf. The CLI does not update itself or replace the skill installed in an AI agent.
 
+Compare the same batch-validation example across ABAP, Python, Go, Rust, and TypeScript/JSX in the [interactive coding-style documentation](./docs/index.html).
+The site is static. To publish it with GitHub Pages, set the repository's Pages source to the `main` branch and `/docs` folder.
+
 ## How this fits my workflow
 
 For hobby full-stack experiments, my usual mix includes caveman, ponytail, humanizer, antislop, matt-pocock, and copywriting skills I have written. I use different skills for different parts of the work. Session State has a narrower job: keep track of files and task state so the conversation does not carry more project context than needed.

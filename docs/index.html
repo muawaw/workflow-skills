@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Compare one batch-validation example across ABAP, Python, Go, Rust, and TypeScript.">
+    <title>Coding style examples | Workflow Skills</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body data-theme="light">
+    <header class="site-header">
+      <a class="wordmark" href="./">Workflow Skills</a>
+      <div class="header-actions">
+        <span class="header-note">Coding style reference</span>
+        <button id="theme-toggle" type="button" aria-label="Toggle dark theme" aria-pressed="false">Dark theme</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">One task, five languages</p>
+        <h1 id="page-title">Write code that fits its codebase.</h1>
+        <p class="lede">
+          Compare a batch-validation flow in ABAP, Python, Go, Rust, and TypeScript/JSX.
+          Each example shows what changes when validation finishes before writes begin.
+        </p>
+      </section>
+
+      <section class="example" aria-labelledby="example-title">
+        <div class="example-heading">
+          <div>
+            <p class="eyebrow">Shared example</p>
+            <h2 id="example-title">Validate records before saving</h2>
+          </div>
+          <div class="language-picker">
+            <label for="language">Choose a language</label>
+            <select id="language" name="language">
+              <option value="" selected>Choose a language...</option>
+              <option value="abap">ABAP</option>
+              <option value="python">Python</option>
+              <option value="go">Go</option>
+              <option value="rust">Rust</option>
+              <option value="typescript-jsx">TypeScript / JSX</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="example-summary" class="summary" aria-live="polite">
+          Select a language to load its before-and-after example.
+        </p>
+
+        <div class="code-grid" aria-busy="false" hidden>
+          <article class="code-card">
+            <h3>Before</h3>
+            <p>Validation and writes are mixed in one pass.</p>
+            <pre><code id="before-code"></code></pre>
+          </article>
+          <article class="code-card code-card-after">
+            <h3>After</h3>
+            <p>Collect row results first. Keep persistence as a separate step.</p>
+            <pre><code id="after-code"></code></pre>
+          </article>
+        </div>
+
+        <div class="takeaway" hidden>
+          <h3>What changed</h3>
+          <p id="example-takeaway"></p>
+          <a id="source-link" href="./coding-style/examples/abap.md" hidden>Read the selected example</a>
+        </div>
+      </section>
+
+      <section class="principles" aria-labelledby="principles-title">
+        <p class="eyebrow">General rules, local choices</p>
+        <h2 id="principles-title">Keep the intent. Adapt the implementation.</h2>
+        <ul>
+          <li>Use the repository's naming, file layout, and formatting conventions.</li>
+          <li>Report useful row-level errors for batch work.</li>
+          <li>Preview or confirm writes when the impact warrants it.</li>
+          <li>Use transactions and locks when the storage system needs them.</li>
+        </ul>
+        <p class="fine-print">
+          These snippets illustrate a pattern. They are not complete applications or
+          drop-in database integrations.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <a href="https://github.com/muawaw/workflow-skills">View the skill repository</a>
+    </footer>
+  </body>
+</html>
