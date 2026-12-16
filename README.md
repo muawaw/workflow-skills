@@ -1,4 +1,11 @@
-# Session State
+# Workflow Skills
+
+This repository contains two agent skills:
+
+- **Coding Style** gives language-neutral guidance for writing and reviewing code while following each repository's conventions.
+- **Session State** helps an agent track active files, set context limits, and maintain a concise handoff between tasks.
+
+The [interactive examples](https://muawaw.github.io/workflow-skills/) compare one coding task across five languages. The page is a language-example viewer, not a catalog or tutorial for the skills.
 
 I learned to work with AI agents gradually. At first, I did not know that skills existed. My dashboard UI already followed my guidelines and did not feel like AI slop. As I learned to use skills, I found more ways to improve the UI, make code a little cleaner, and write better prompts.
 
@@ -8,7 +15,7 @@ Maintaining context matters even when I use a subagent team. I want to keep the 
 
 The `npx` command configures the project. The skill instructions still need to be installed using the skill mechanism supported by your AI agent.
 
-## What it does
+## What Session State does
 
 - Keeps a short handoff with the current task, active files, blockers, and next step.
 - Offers loose, moderate, and strict limits for deep/coupled and standalone files.
@@ -17,9 +24,6 @@ The `npx` command configures the project. The skill instructions still need to b
 - Can update `SESSION_STATE.md` after tasks when `auto_update` is enabled.
 
 These are instructions for an AI agent, not a token meter. The skill cannot create or switch chats on your behalf. The CLI does not update itself or replace the skill installed in an AI agent.
-
-Compare the same batch-validation example across ABAP, Python, Go, Rust, and TypeScript/JSX in the [interactive coding-style documentation](./docs/index.html).
-The site is static. To publish it with GitHub Pages, set the repository's Pages source to the `main` branch and `/docs` folder.
 
 ## How this fits my workflow
 
@@ -31,25 +35,34 @@ When I delegate, I try to give each agent a bounded task, only the files it need
 
 As I learn more about agentic workflows, I may add another skill or update this one when I find something that helps my daily work.
 
-## Install the skill
+## Install and use the skills
 
-If you use the Vercel Skills CLI, install the skill from this repository with:
+The Vercel Skills CLI installs skills for your coding agent and requires Node.js 22.20 or newer. The Session State CLI itself supports Node.js 18 or newer.
+From your project directory, select both skills:
 
 ```bash
-npx skills add muawaw/workflow-skills
+npx skills add muawaw/workflow-skills --skill coding-style --skill session-state
 ```
 
-Then run the project CLI below to choose the profile and initialize the handoff. Other agents may use a different skill installation flow.
+If prompted, choose the agent and install scope. The default scope is the current project; add `-g` for a user-wide install.
 
-## Run from GitHub
+### Use Coding Style
 
-From the project directory, configure the strict profile and create a starter handoff:
+Ask your agent to use the `coding-style` skill when it creates, changes, or reviews code. It first checks the repository's conventions, then applies language-appropriate guidance where the project has no established pattern. For example: “Use the coding-style skill for this change. Follow the existing project conventions and verify the behavior.”
+
+The skill is guidance, not a formatter. It favors the smallest clear change, so it does not require code to be longer. Clear names, explicit validation, and separate steps can add lines when they help explain behavior.
+
+### Set up Session State
+
+Run the project CLI from the repository where you want the settings and handoff. This example chooses strict limits and creates `SESSION_STATE.md` only if it does not exist:
 
 ```bash
 npx --yes github:muawaw/workflow-skills --strictness strict --auto-update true --init-state
 ```
 
 The command creates or updates `skill_lock.json` in the current directory. `--init-state` creates `SESSION_STATE.md` only if it does not already exist. Existing state files are left untouched.
+
+At the start of a task, ask the agent to use the `session-state` skill. It reads `skill_lock.json` and the handoff, then follows the configured file limits. With `auto_update` enabled, it updates the handoff at task completion. The skill can guide file loading, but it cannot measure context usage unless the agent provides a reliable measurement.
 
 After publishing the package to npm, use:
 
