@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Interactive Session State budget simulator, CLI configurator, and SESSION_STATE.md handoff preview.">
+    <title>Session State | Workflow Skills</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23155e45'/%3E%3Cpath d='M8 11l4 10 4-7 4 7 4-10' fill='none' stroke='%23fffefa' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("workflow-skills-theme");
+          const theme = saved === "dark" || saved === "light"
+            ? saved
+            : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.dataset.theme = theme;
+        } catch {}
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./session-state.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="wordmark" href="./index.html">Workflow Skills</a>
+      <nav class="site-nav" aria-label="Skills">
+        <a class="nav-link" href="./index.html">Coding Style</a>
+        <a class="nav-link" href="./session-state.html" aria-current="page">Session State</a>
+        <a class="nav-link" href="./feature-checking.html">Feature Checking</a>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Keep active scope bounded.</h1>
+        <p class="lede">
+          Track active files in <code>SESSION_STATE.md</code>, cap deep and standalone file
+          loads by profile, and pause before pulling extra files into a long chat.
+        </p>
+      </section>
+
+      <section class="example" aria-labelledby="config-title">
+        <div class="example-heading-stacked">
+          <h2 id="config-title">Simulate file budgets and configure your repository</h2>
+          <div class="controls-row">
+            <div class="control-field">
+              <label for="strictness">Strictness profile</label>
+              <select id="strictness" name="strictness">
+                <option value="strict">strict (2 deep / 4 standalone)</option>
+                <option value="moderate" selected>moderate (4 deep / 6 standalone)</option>
+                <option value="loose">loose (6 deep / 8 standalone)</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label for="auto-update">Auto-update handoff</label>
+              <select id="auto-update" name="auto-update">
+                <option value="true" selected>true (after tasks)</option>
+                <option value="false">false (manual only)</option>
+              </select>
+            </div>
+            <label class="checkbox-field" for="init-state">
+              <input id="init-state" type="checkbox" checked>
+              <span>Include <code>--init-state</code></span>
+            </label>
+          </div>
+        </div>
+
+        <p id="profile-summary" class="summary" aria-live="polite"></p>
+
+        <div class="stat-grid" aria-label="Active file budgets">
+          <div id="card-deep" class="stat-card">
+            <span class="stat-label">Deep / coupled files</span>
+            <strong id="stat-deep" class="stat-value">2 / 4</strong>
+          </div>
+          <div id="card-standalone" class="stat-card">
+            <span class="stat-label">Standalone files</span>
+            <strong id="stat-standalone" class="stat-value">1 / 6</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Import trace depth</span>
+            <strong id="stat-depth" class="stat-value">2 hops</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Context warning</span>
+            <strong id="stat-warn" class="stat-value">65%</strong>
+          </div>
+        </div>
+
+        <div class="sim-bar" aria-label="File budget simulator">
+          <div class="sim-actions">
+            <button id="add-deep" class="btn-primary" type="button">+ Open deep/coupled file</button>
+            <button id="add-standalone" type="button">+ Open standalone file</button>
+            <button id="reset-sim" type="button">Reset</button>
+          </div>
+          <p id="sim-status" class="sim-status" aria-live="polite"></p>
+        </div>
+
+        <div class="code-grid">
+          <article class="code-card">
+            <div class="card-header">
+              <h3 id="setup-card-title">CLI setup command</h3>
+              <div class="segmented-group" role="group" aria-label="Setup preview format">
+                <button class="seg-btn" type="button" data-setup-tab="cli" aria-pressed="true">CLI</button>
+                <button class="seg-btn" type="button" data-setup-tab="json" aria-pressed="false">skill_lock.json</button>
+                <button class="copy-btn" type="button" data-copy-target="cli-output" data-copy-label="Copy">Copy</button>
+              </div>
+            </div>
+            <p id="setup-card-desc">Run from your project directory to install the skill and write <code>skill_lock.json</code>.</p>
+            <pre tabindex="0"><code id="cli-output"></code></pre>
+          </article>
+
+          <article id="behavior-card" class="code-card">
+            <div class="card-header">
+              <h3 id="behavior-title">SESSION_STATE.md handoff</h3>
+              <button class="copy-btn" type="button" data-copy-target="behavior-output" data-copy-label="Copy">Copy</button>
+            </div>
+            <p id="behavior-desc">Compact handoff kept in the repository root. Click "+ Open deep/coupled file" past the cap to trigger a live pause.</p>
+            <pre tabindex="0"><code id="behavior-output"></code></pre>
+            <div id="guardrail-actions" class="card-actions" hidden>
+              <button id="choose-fresh" class="btn-primary" type="button">[1] Start fresh chat (preview handoff)</button>
+              <button id="choose-continue" type="button">[2] Continue here</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="takeaway">
+          <h3>How limits work</h3>
+          <p id="session-takeaway"></p>
+          <div class="takeaway-links">
+            <a href="https://github.com/muawaw/workflow-skills/blob/main/skills/session-state/SKILL.md">Read SKILL.md</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="principles" aria-labelledby="principles-title">
+        <h2 id="principles-title">Guide file loading. Do not invent token numbers.</h2>
+        <ul>
+          <li>Classify a file as <strong>deep/coupled</strong> when it imports 3 or more internal modules, schemas, or controllers.</li>
+          <li>Keep <code>SESSION_STATE.md</code> concise: current focus, active files, verified work, guardrails, blockers, and exact next step.</li>
+          <li>Report context load as <strong>unknown</strong> whenever the host agent does not expose a reliable measurement.</li>
+          <li><code>auto_update</code> updates <code>SESSION_STATE.md</code> only; it never mutates the installed skill or CLI package.</li>
+        </ul>
+        <p class="fine-print">
+          Session State provides agent instructions and a local config CLI. It cannot switch chats automatically or measure tokens on its own.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <a href="https://github.com/muawaw/workflow-skills">View the skill repository</a>
+    </footer>
+  </body>
+</html>

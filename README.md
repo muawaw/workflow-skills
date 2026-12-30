@@ -1,11 +1,12 @@
 # Workflow Skills
 
-This repository contains two agent skills:
+This repository contains three agent skills:
 
 - **Coding Style** gives language-neutral guidance for writing and reviewing code while following each repository's conventions.
 - **Session State** helps an agent track active files, set context limits, and maintain a concise handoff between tasks.
+- **Feature Checking** stops agents from trusting unit tests or build checks alone: it builds and verifies the real app inside an isolated git worktree, inspects step-by-step screenshots, embeds them in co-located feature docs, and waits for explicit approval before applying changes.
 
-The [interactive examples](https://muawaw.github.io/workflow-skills/) compare one coding task across five languages. The page is a language-example viewer, not a catalog or tutorial for the skills.
+The [interactive documentation](https://muawaw.github.io/workflow-skills/) provides a dedicated page for each skill via the top menu (`Coding Style`, `Session State`, and `Feature Checking`).
 
 I learned to work with AI agents gradually. At first, I did not know that skills existed. My dashboard UI already followed my guidelines and did not feel like AI slop. As I learned to use skills, I found more ways to improve the UI, make code a little cleaner, and write better prompts.
 
@@ -38,10 +39,10 @@ As I learn more about agentic workflows, I may add another skill or update this 
 ## Install and use the skills
 
 The Vercel Skills CLI installs skills for your coding agent and requires Node.js 22.20 or newer. The Session State CLI itself supports Node.js 18 or newer.
-From your project directory, select both skills:
+From your project directory, install all three skills (or pick only the ones you need):
 
 ```bash
-npx skills add muawaw/workflow-skills --skill coding-style --skill session-state
+npx skills add muawaw/workflow-skills --skill coding-style --skill session-state --skill feature-checking
 ```
 
 If prompted, choose the agent and install scope. The default scope is the current project; add `-g` for a user-wide install.
@@ -51,6 +52,15 @@ If prompted, choose the agent and install scope. The default scope is the curren
 Ask your agent to use the `coding-style` skill when it creates, changes, or reviews code. It first checks the repository's conventions, then applies language-appropriate guidance where the project has no established pattern. For example: “Use the coding-style skill for this change. Follow the existing project conventions and verify the behavior.”
 
 The skill is guidance, not a formatter. It favors the smallest clear change, so it does not require code to be longer. Clear names, explicit validation, and separate steps can add lines when they help explain behavior.
+
+### Use Feature Checking
+
+Ask your agent to use `feature-checking` (or let it trigger automatically on user-facing UI work). It follows a plan-and-approval gate so your working tree stays clean until you review real visual evidence:
+
+1. **Plan & isolate:** Plans the state-transition matrix and creates an isolated `git worktree` with temp DB and port overrides.
+2. **Build & run real app:** Boots the production build and drives headless Chrome or Edge over zero-dependency CDP using `skills/feature-checking/scripts/feature-check.mjs` (Node 22+) or `skills/feature-checking/scripts/feature-check.py` (Python 3 stdlib)—no Playwright or Puppeteer install required, and usable for any backend language.
+3. **Inspect & document:** Visually inspects every captured PNG, writes or updates a single co-located folder `docs/features/<feature-slug>/<feature-slug>.md` with relative `./01-*.png` links and step-by-step run instructions, and runs `verify-doc` to enforce screenshot embedding before asking for approval.
+4. **Approve or discard:** Applies verified edits as uncommitted working-tree changes only after you explicitly confirm; discards the temp worktree cleanly if rejected.
 
 ### Set up Session State
 

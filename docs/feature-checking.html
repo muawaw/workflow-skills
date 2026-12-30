@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Real-app E2E visual verification, isolated worktree approval gate, and co-located feature documentation.">
+    <title>Feature Checking | Workflow Skills</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23155e45'/%3E%3Cpath d='M8 11l4 10 4-7 4 7 4-10' fill='none' stroke='%23fffefa' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("workflow-skills-theme");
+          const theme = saved === "dark" || saved === "light"
+            ? saved
+            : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.dataset.theme = theme;
+        } catch {}
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./feature-checking.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="wordmark" href="./index.html">Workflow Skills</a>
+      <nav class="site-nav" aria-label="Skills">
+        <a class="nav-link" href="./index.html">Coding Style</a>
+        <a class="nav-link" href="./session-state.html">Session State</a>
+        <a class="nav-link" href="./feature-checking.html" aria-current="page">Feature Checking</a>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Verify the real app. Embed the proof.</h1>
+        <p class="lede">
+          Stop declaring features done from unit tests or builds alone. Build and test in an
+          isolated git worktree, inspect every screenshot, embed relative PNGs inside each
+          feature doc, and apply code only after explicit approval.
+        </p>
+      </section>
+
+      <section class="example" aria-labelledby="explorer-title">
+        <div class="example-heading-stacked">
+          <h2 id="explorer-title">Explore the workflow, commands, and verify-doc gate</h2>
+          <div class="controls-row">
+            <div class="control-field">
+              <label for="runtime">Helper runtime</label>
+              <select id="runtime" name="runtime">
+                <option value="node" selected>Node 22+ (feature-check.mjs)</option>
+                <option value="python">Python 3 stdlib (feature-check.py)</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label for="feature-mode">Feature type</label>
+              <select id="feature-mode" name="feature-mode">
+                <option value="ui" selected>Web UI flow (CDP screenshots)</option>
+                <option value="non-ui">Backend / API / CLI (--non-ui)</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label for="viewport">Viewport target</label>
+              <select id="viewport" name="viewport">
+                <option value="adaptive" selected>Adaptive (Desktop + Mobile)</option>
+                <option value="desktop">Desktop (1280×800)</option>
+                <option value="mobile">Mobile (430×880 @2x)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <p id="mode-summary" class="summary" aria-live="polite"></p>
+
+        <div class="phase-panel" aria-label="Plan-and-approval gate phases">
+          <div class="segmented-group" role="group" aria-label="Workflow phases">
+            <button class="seg-btn" type="button" data-phase="plan" aria-pressed="true">1. Plan &amp; Isolate</button>
+            <button class="seg-btn" type="button" data-phase="run" aria-pressed="false">2. Run Real App &amp; Inspect</button>
+            <button class="seg-btn" type="button" data-phase="approve" aria-pressed="false">3. Verify Doc &amp; Approve</button>
+          </div>
+          <p id="phase-detail" class="phase-detail" aria-live="polite"></p>
+        </div>
+
+        <div id="gate-sim" class="gate-sim" aria-label="verify-doc gate simulator">
+          <div class="gate-sim-header">
+            <h3>Simulate the <code>verify-doc</code> hard gate (toggle defects to test)</h3>
+            <span id="gate-badge" class="gate-badge">EXIT 0 PASS</span>
+          </div>
+          <div class="gate-checks">
+            <label class="checkbox-field" for="err-unembedded">
+              <input id="err-unembedded" type="checkbox">
+              <span>Unembedded PNG in folder</span>
+            </label>
+            <label class="checkbox-field" for="err-file-url">
+              <input id="err-file-url" type="checkbox">
+              <span>Uses <code>file://</code> link</span>
+            </label>
+            <label class="checkbox-field" for="err-how-to-run">
+              <input id="err-how-to-run" type="checkbox">
+              <span>Missing "How to Run"</span>
+            </label>
+            <label class="checkbox-field" for="err-broken-img">
+              <input id="err-broken-img" type="checkbox">
+              <span>Missing image on disk</span>
+            </label>
+          </div>
+          <pre tabindex="0"><code id="gate-output"></code></pre>
+        </div>
+
+        <div class="code-grid">
+          <article class="code-card">
+            <div class="card-header">
+              <h3>Install &amp; CLI verification commands</h3>
+              <button class="copy-btn" type="button" data-copy-target="commands-output" data-copy-label="Copy">Copy</button>
+            </div>
+            <p>Zero Playwright or Puppeteer install required; works for any backend language.</p>
+            <pre tabindex="0"><code id="commands-output"></code></pre>
+          </article>
+
+          <article class="code-card code-card-after">
+            <div class="card-header">
+              <h3>Co-located feature folder &amp; doc</h3>
+              <div class="segmented-group" role="group" aria-label="Documentation language">
+                <button class="seg-btn" type="button" data-doc-lang="bilingual" aria-pressed="true">EN + ID</button>
+                <button class="seg-btn" type="button" data-doc-lang="en" aria-pressed="false">EN only</button>
+                <button class="copy-btn" type="button" data-copy-target="doc-output" data-copy-label="Copy">Copy</button>
+              </div>
+            </div>
+            <p>One folder per feature. Update in place and prune obsolete screenshots.</p>
+            <pre tabindex="0"><code id="doc-output"></code></pre>
+            <div id="visual-proof-preview" class="doc-preview-frame">
+              <p id="preview-caption" class="doc-preview-caption"></p>
+              <svg class="doc-preview-shot" viewBox="0 0 560 190" width="560" height="190" role="img" aria-label="Wireframe preview of a feature doc embedding a relative PNG screenshot">
+                <rect x="0" y="0" width="560" height="190" fill="#fffefa"/>
+                <rect x="16" y="14" width="220" height="16" rx="3" fill="#17231d"/>
+                <rect x="16" y="38" width="528" height="2" fill="#d6d8cf"/>
+                <rect x="16" y="50" width="140" height="10" rx="2" fill="#155e45"/>
+                <rect x="16" y="68" width="528" height="106" rx="6" fill="#f2f7f1" stroke="#2c7457" stroke-width="1.5"/>
+                <rect x="30" y="82" width="150" height="12" rx="2" fill="#17231d"/>
+                <rect x="30" y="102" width="240" height="8" rx="2" fill="#536057"/>
+                <rect x="30" y="122" width="110" height="32" rx="4" fill="#155e45"/>
+                <rect x="44" y="134" width="82" height="8" rx="2" fill="#fffefa"/>
+                <rect x="310" y="82" width="218" height="76" rx="4" fill="#17231d"/>
+                <rect x="324" y="96" width="150" height="8" rx="2" fill="#8bd1ac"/>
+                <rect x="324" y="112" width="180" height="7" rx="2" fill="#d1d9d1"/>
+                <rect x="324" y="126" width="128" height="7" rx="2" fill="#d1d9d1"/>
+              </svg>
+            </div>
+          </article>
+        </div>
+
+        <div class="takeaway">
+          <h3>Read the full skill</h3>
+          <p>Includes worktree hydration commands, full CDP scenario schema, and the bilingual feature-doc template.</p>
+          <div class="takeaway-links">
+            <a href="https://github.com/muawaw/workflow-skills/blob/main/skills/feature-checking/SKILL.md">Read SKILL.md</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="principles" aria-labelledby="principles-title">
+        <h2 id="principles-title">Evidence first. Clean working tree until approved.</h2>
+        <ul>
+          <li>Never modify the main working tree before the user reviews the proof and confirms satisfaction.</li>
+          <li>Never run E2E tests against a real or production database; isolate DB paths, ports, and env overrides.</li>
+          <li>Always terminate both headless Chromium and the target app server process tree inside a <code>finally</code> block.</li>
+          <li>Save screenshots persistently inside <code>docs/features/&lt;slug&gt;/</code> and embed them with relative links (<code>./01-setup.png</code>), never <code>file://</code> URLs.</li>
+        </ul>
+        <p class="fine-print">
+          CDP talks to localhost over HTTP and WebSocket, so the target application can run on Node, Python, Go, Rust, PHP, Ruby, Java, .NET, or static HTML.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <a href="https://github.com/muawaw/workflow-skills">View the skill repository</a>
+    </footer>
+  </body>
+</html>

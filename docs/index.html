@@ -3,81 +3,106 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Compare one batch-validation example across ABAP, Python, Go, Rust, and TypeScript.">
-    <title>Coding style examples | Workflow Skills</title>
+    <meta name="description" content="Interactive documentation for Workflow Skills: Coding Style, Session State, and Feature Checking.">
+    <title>Coding Style | Workflow Skills</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23155e45'/%3E%3Cpath d='M8 11l4 10 4-7 4 7 4-10' fill='none' stroke='%23fffefa' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("workflow-skills-theme");
+          const theme = saved === "dark" || saved === "light"
+            ? saved
+            : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.dataset.theme = theme;
+        } catch {}
+      })();
+    </script>
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./app.js"></script>
   </head>
-  <body data-theme="light">
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
     <header class="site-header">
-      <a class="wordmark" href="./">Workflow Skills</a>
+      <a class="wordmark" href="./index.html">Workflow Skills</a>
+      <nav class="site-nav" aria-label="Skills">
+        <a class="nav-link" href="./index.html" aria-current="page">Coding Style</a>
+        <a class="nav-link" href="./session-state.html">Session State</a>
+        <a class="nav-link" href="./feature-checking.html">Feature Checking</a>
+      </nav>
       <div class="header-actions">
-        <span class="header-note">Coding style reference</span>
-        <button id="theme-toggle" type="button" aria-label="Toggle dark theme" aria-pressed="false">Dark theme</button>
+        <button id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
       </div>
     </header>
 
-    <main>
+    <main id="main">
       <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">One task, five languages</p>
         <h1 id="page-title">Write code that fits its codebase.</h1>
         <p class="lede">
-          Compare a batch-validation flow in ABAP, Python, Go, Rust, and TypeScript/JSX.
-          Each example shows what changes when validation finishes before writes begin.
+          Workflow Skills ships three portable agent skills: <strong>Coding Style</strong> (below),
+          <strong>Session State</strong> (file-context budgets), and <strong>Feature Checking</strong>
+          (real-app visual proof). Compare one batch-validation flow across five languages to see how
+          Coding Style keeps intent consistent while matching local idioms.
         </p>
+        <div class="install-strip" aria-label="Install all three skills">
+          <code id="suite-install" class="install-strip-code">npx skills add muawaw/workflow-skills --skill coding-style --skill session-state --skill feature-checking</code>
+          <button class="copy-btn" type="button" data-copy-target="suite-install" data-copy-label="Copy install">Copy install</button>
+        </div>
       </section>
 
       <section class="example" aria-labelledby="example-title">
         <div class="example-heading">
           <div>
-            <p class="eyebrow">Shared example</p>
             <h2 id="example-title">Validate records before saving</h2>
           </div>
-          <div class="language-picker">
-            <label for="language">Choose a language</label>
-            <select id="language" name="language">
-              <option value="" selected>Choose a language...</option>
-              <option value="abap">ABAP</option>
-              <option value="python">Python</option>
-              <option value="go">Go</option>
-              <option value="rust">Rust</option>
-              <option value="typescript-jsx">TypeScript / JSX</option>
-            </select>
+          <div class="segmented-group" role="group" aria-label="Choose a language">
+            <button class="seg-btn" type="button" data-lang="typescript-jsx" aria-pressed="true">TypeScript / JSX</button>
+            <button class="seg-btn" type="button" data-lang="python" aria-pressed="false">Python</button>
+            <button class="seg-btn" type="button" data-lang="go" aria-pressed="false">Go</button>
+            <button class="seg-btn" type="button" data-lang="rust" aria-pressed="false">Rust</button>
+            <button class="seg-btn" type="button" data-lang="abap" aria-pressed="false">ABAP</button>
           </div>
         </div>
 
         <p id="example-summary" class="summary" aria-live="polite">
-          Select a language to load its before-and-after example.
+          Loading TypeScript / JSX example...
         </p>
 
-        <div class="code-grid" aria-busy="false" hidden>
+        <div class="code-grid" aria-busy="false">
           <article class="code-card">
-            <h3>Before</h3>
+            <div class="card-header">
+              <h3>Before</h3>
+            </div>
             <p>Validation and writes are mixed in one pass.</p>
-            <pre><code id="before-code"></code></pre>
+            <pre tabindex="0"><code id="before-code"></code></pre>
           </article>
           <article class="code-card code-card-after">
-            <h3>After</h3>
+            <div class="card-header">
+              <h3>After</h3>
+              <button class="copy-btn" type="button" data-copy-target="after-code" data-copy-label="Copy">Copy</button>
+            </div>
             <p>Collect row results first. Keep persistence as a separate step.</p>
-            <pre><code id="after-code"></code></pre>
+            <pre tabindex="0"><code id="after-code"></code></pre>
           </article>
         </div>
 
         <div class="takeaway" hidden>
           <h3>What changed</h3>
           <p id="example-takeaway"></p>
-          <a id="source-link" href="./coding-style/examples/abap.md" hidden>Read the selected example</a>
+          <div class="takeaway-links">
+            <a id="source-link" href="./coding-style/examples/typescript-jsx.md">Read full example</a>
+            <a href="https://github.com/muawaw/workflow-skills/blob/main/skills/coding-style/SKILL.md">Read SKILL.md</a>
+          </div>
         </div>
       </section>
 
       <section class="principles" aria-labelledby="principles-title">
-        <p class="eyebrow">General rules, local choices</p>
         <h2 id="principles-title">Keep the intent. Adapt the implementation.</h2>
         <ul>
           <li>Use the repository's naming, file layout, and formatting conventions.</li>
-          <li>Report useful row-level errors for batch work.</li>
-          <li>Preview or confirm writes when the impact warrants it.</li>
-          <li>Use transactions and locks when the storage system needs them.</li>
+          <li>Validate inputs and report row-level errors before side effects begin.</li>
+          <li>Preview or confirm bulk and high-impact writes when the risk warrants it.</li>
+          <li>Test behavior at the highest useful seam with the repository's own tools.</li>
         </ul>
         <p class="fine-print">
           These snippets illustrate a pattern. They are not complete applications or

@@ -1,13 +1,14 @@
+import { initCopyButtons, initThemeToggle } from "./theme.js";
+
 const languages = {
-  abap: { label: "ABAP", file: "abap.md" },
+  "typescript-jsx": { label: "TypeScript / JSX", file: "typescript-jsx.md" },
   python: { label: "Python", file: "python.md" },
   go: { label: "Go", file: "go.md" },
   rust: { label: "Rust", file: "rust.md" },
-  "typescript-jsx": { label: "TypeScript / JSX", file: "typescript-jsx.md" }
+  abap: { label: "ABAP", file: "abap.md" }
 };
 
-const languageSelect = document.querySelector("#language");
-const themeToggle = document.querySelector("#theme-toggle");
+const langButtons = Array.from(document.querySelectorAll("button[data-lang]"));
 const summary = document.querySelector("#example-summary");
 const beforeCode = document.querySelector("#before-code");
 const afterCode = document.querySelector("#after-code");
@@ -17,11 +18,8 @@ const sourceLink = document.querySelector("#source-link");
 const codeGrid = document.querySelector(".code-grid");
 let selectionVersion = 0;
 
-themeToggle.addEventListener("click", () => {
-  const isDark = document.body.dataset.theme !== "dark";
-  document.body.dataset.theme = isDark ? "dark" : "light";
-  themeToggle.setAttribute("aria-pressed", String(isDark));
-});
+initThemeToggle();
+initCopyButtons();
 
 function sectionBody(markdown, heading) {
   const marker = `## ${heading}`;
@@ -49,29 +47,35 @@ function sectionParagraph(markdown, heading) {
   return paragraph.replace(/^>\s?/, "");
 }
 
-async function showLanguage(languageKey) {
-  const language = languages[languageKey];
-  if (!language) {
-    selectionVersion += 1;
-    codeGrid.hidden = true;
-    codeGrid.setAttribute("aria-busy", "false");
-    beforeCode.textContent = "";
-    afterCode.textContent = "";
-    takeaway.textContent = "";
-    takeawayPanel.hidden = true;
-    sourceLink.hidden = true;
-    summary.textContent = "Select a language to load its before-and-after example.";
-    return;
+function syncButtons(activeKey) {
+  for (const button of langButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.lang === activeKey));
   }
+}
+
+function syncUrl(languageKey) {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", languageKey);
+    window.history.replaceState(null, "", url);
+  } catch {
+    // Ignore history errors in restricted origins.
+  }
+}
+
+async function showLanguage(languageKey, { updateUrl = false } = {}) {
+  const language = languages[languageKey] ? languageKey : "typescript-jsx";
+  const config = languages[language];
+  syncButtons(language);
+  if (updateUrl) syncUrl(language);
 
   const version = ++selectionVersion;
-  const sourceUrl = new URL(`./coding-style/examples/${language.file}`, document.baseURI);
+  const sourceUrl = new URL(`./coding-style/examples/${config.file}`, document.baseURI);
   codeGrid.hidden = false;
-  sourceLink.hidden = false;
   codeGrid.setAttribute("aria-busy", "true");
-  summary.textContent = `Loading ${language.label} example...`;
+  summary.textContent = `Loading ${config.label} example...`;
   sourceLink.href = sourceUrl.href;
-  sourceLink.textContent = `Read the ${language.label} example`;
+  sourceLink.textContent = `Read the ${config.label} example`;
 
   try {
     const response = await fetch(sourceUrl);
@@ -96,8 +100,9 @@ async function showLanguage(languageKey) {
     beforeCode.textContent = "";
     afterCode.textContent = "";
     takeaway.textContent = "";
+    codeGrid.hidden = true;
     takeawayPanel.hidden = true;
-    summary.textContent = `Could not load the ${language.label} example. ${error.message}`;
+    summary.textContent = `Could not load the ${config.label} example (${error.message}). Serve docs/ over HTTP or open the GitHub repository.`;
   } finally {
     if (version === selectionVersion) {
       codeGrid.setAttribute("aria-busy", "false");
@@ -105,8 +110,11 @@ async function showLanguage(languageKey) {
   }
 }
 
-languageSelect.addEventListener("change", () => {
-  showLanguage(languageSelect.value);
-});
+for (const button of langButtons) {
+  button.addEventListener("click", () => {
+    showLanguage(button.dataset.lang, { updateUrl: true });
+  });
+}
 
-showLanguage(languageSelect.value);
+const initialParam = new URLSearchParams(window.location.search).get("lang");
+showLanguage(initialParam && languages[initialParam] ? initialParam : "typescript-jsx");
